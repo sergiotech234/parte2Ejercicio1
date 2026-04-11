@@ -3,20 +3,22 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+        //Conexion a la base de datos
         String url="jdbc:oracle:thin:@localhost:1521:xe";
         String user="RIBERA";
         String password="ribera";
-        Scanner sc=new Scanner(System.in);
-
         try (Connection conn = DriverManager.getConnection(url,user,password);
              Statement statement = conn.createStatement()){
 
             System.out.println("¿De que nacionalidad?");
             String nacional=sc.nextLine();
+            //Consulta SQL
             String sql = "SELECT C.ID_CICLISTA AS IDCICLISTA, C.NOMBRE, C.NACIONALIDAD, C.EDAD, E.NOMBRE AS EQUIPO " +
                     "FROM CICLISTA C " +
                     "JOIN EQUIPO E ON C.ID_EQUIPO = E.ID_EQUIPO "+
                     "WHERE C.NACIONALIDAD = ?";
+            //Resultado en consola
             try (PreparedStatement preparedStatement = conn.prepareStatement(sql)) {
                 preparedStatement.setString(1, nacional);
                 try (ResultSet rs = preparedStatement.executeQuery()) {
@@ -27,7 +29,11 @@ public class Main {
                         int edad = rs.getInt("EDAD");
                         String equipo = rs.getString("EQUIPO");
 
-                        System.out.println("ID: "+id+", Nombre: "+cilista+", Nacionalidad: "+nacionalidad+", Edad: "+edad+", Equipo: "+equipo);
+                        System.out.println("ID: "+id+", Nombre: "+cilista+
+                                           ", Nacionalidad: "+nacionalidad+
+                                           ", Edad: "+edad+
+                                           ", Equipo: "+equipo
+                                          );
                     }
                 }
             }
